@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LMS & CBT Fisika Kelas X</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- MathJax untuk Rumus Fisika -->
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        .role-view { display: none; }
+        .active-view { display: block; }
+        #view-guru .admin-only{ display:none }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans antialiased text-gray-900">
+
+    <header class="bg-blue-700 text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center gap-2">
+                    <button class="md:hidden p-2 rounded-md hover:bg-blue-600 focus:outline-none">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
+                    <span class="font-bold text-xl tracking-tight">Fisika<span class="text-blue-300">Hub</span></span>
+                    <span class="hidden md:inline-block ml-4 text-sm bg-blue-800 px-3 py-1 rounded-full">Kelas X - Kurikulum Merdeka</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="text-sm hidden sm:block">Simulasi Login:</span>
+                    <select id="roleSelector" onchange="switchRole(this.value)" class="bg-white text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2 cursor-pointer">
+                        <option value="guru">👨‍🏫 Guru Fisika</option>
+                        <option value="siswa">👦 Siswa</option>
+                        <option value="admin">⚙️ Admin</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row gap-6">
+
+        <aside class="hidden md:block w-64 shrink-0">
+            <nav class="bg-white shadow rounded-lg p-4 space-y-2">
+                <a href="#" class="block px-4 py-2 bg-blue-50 text-blue-700 font-semibold rounded-lg">📊 Dashboard</a>
+                <a href="#" class="block px-4 py-2 text-gray-600 hover:bg-gray-50 rounded-lg">📚 Bank Materi</a>
+                <a href="#" class="block px-4 py-2 text-gray-600 hover:bg-gray-50 rounded-lg">📝 CBT & Bank Soal</a>
+                <a href="#" class="block px-4 py-2 text-gray-600 hover:bg-gray-50 rounded-lg admin-only">👥 Kelola Pengguna</a>
+            </nav>
+        </aside>
+
+        <main class="flex-1">
+
+            <div id="view-guru" class="role-view active-view space-y-6">
+                <div class="flex justify-between items-end">
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-800">Dashboard Guru Fisika</h1>
+                        <p class="text-gray-500 text-sm">Kelola materi pembelajaran mendalam & akses ujian siswa.</p>
+                    </div>
+                </div>
+                <div class="bg-gradient-to-r from-indigo-500 to-blue-600 rounded-xl shadow-lg p-6 text-white">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="text-3xl">🤖</span>
+                        <h2 class="text-xl font-bold">AI Pembantu Guru (Fisika HOTS)</h2>
+                    </div>
+                    <p class="text-indigo-100 text-sm mb-4">Generate materi, studi kasus, atau soal HOTS berbasis Deep Learning & Inklusif.</p>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input id="aiPrompt" type="text" placeholder="Contoh: Buatkan 5 soal HOTS Hukum Newton 2..." class="flex-1 px-4 py-2 rounded-lg text-gray-900 focus:outline-none">
+                        <button onclick="aiGenerate()`" class="bg-white text-indigo-600 font-bold px-6 py-2 rounded-lg hover:bg-gray-100 transition">Generate</button>
+                    </div>
+                    <div id="aiResult" class="mt-4 hidden">
+                        <div class="bg-white/10 rounded-lg p-4 text-sm"></div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl shadow p-6">
+                    <h2 class="text-lg font-bold text-gray-800 border-b pb-3 mb-4">Kontrol Ujian (CBT) Kelas X</h2>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left text-gray-500">
+                            <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+                                <tr>
+                                    <th class="px-4 py-3">Nama Ujian</th>
+                                    <th class="px-4 py-3">Topik Fisika</th>
+                                    <th class="px-4 py-3">Status Akses Siswa</th>
+                                    <th class="px-4 py-3 text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b">
+                                    <td class="px-4 py-3 font-medium text-gray-900">Formatif 1</td>
+                                    <td class="px-4 py-3">Besaran & Pengukuran</td>
+                                    <td class="px-4 py-3"><span id="stat-f1" class="bg-green-100 text-green-800 px-2 py-1 rounded text-xs font-bold">DIBUKA</span></td>
+                                    <td class="px-4 py-3 text-right"><button onclick="toggleExam('f1',this)" class="text-red-600 hover:underline">Tutup Akses</button></td>
+                                </tr>
+                                <tr class="border-b bg-gray-50">
+                                    <td class="px-4 py-3 font-medium text-gray-900">Sumatif Tengah Semester</td>
+                                    <td class="px-4 py-3">Kinematika Gerak Lurus</td>
+                                    <td class="px-4 py-3"><span id="bg-f2" class="bg-gray-200 text-gray-600 px-2 py-1 rounded text-xs font-bold">DITUTUP</span></td>
+                                    <td class="px-4 py-3 text-right"><button onclick="toggleStatus('f2',this)" class="text-blue-600 hover:underline">Buka Akses</button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-siswa" class="role-view space-y-6">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-800">Halo, Siswa Kelas X 👋</h1>
+                    <p class="text-gray-500 text-sm">Berikut adalah materi dan ujian yang telah dibuka oleh Guru Anda.</p>
+                </div>
+                <div class="bg-red-50 border border-red-200 rounded-xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <span class="bg-red-500 text-white text-xs font-bold px-2 py-1 rounded uppercase tracking-wide">Ujian Aktif</span>
+                        <h3 class="text-lg font-bold text-gray-900 mt-2">Ujian Formatif 1: Besaran & Pengukuran</h3>
+                        <p class="text-sm text-gray-600 mt-1">Waktu: 45 Menit • 20 Soal Pilihan Ganda</p>
+                    </div>
+                    <button onclick="alert('Memulai ujian... (demo)')" class="bg-red-600 text-white font-bold py-3 px-6 rounded-lg w-full sm:w-auto hover:bg-red-700 text-center shadow-lg transition">Mulai Ujian 🚀</button>
+                </div>
+                <div class="bg-white rounded-xl shadow p-5 sm:p-6">
+                    <h2 class="text-lg font-bold text-gray-800 border-b pb-3 mb-4">Modul Terbuka: Kinematika Gerak Lurus</h2>
+                    <div class="prose max-w-none text-gray-700 text-sm sm:text-base">
+                        <p>Gerak Lurus Berubah Beraturan (GLBB) adalah gerak suatu benda pada lintasan lurus dengan percepatan konstan. Persamaan utamanya adalah:</p>
+                        <div class="bg-gray-50 p-4 rounded-lg my-4 overflow-x-auto text-center text-lg">
+                            $$ v_t = v_0 + a \cdot t $$
+                            $$ s = v_0 \cdot t + \frac{1}{2} a \cdot t^2 $$
+                            $$ v_t^2 = v_0^2 + 2a \cdot s $$
+                        </div>
+                        <p class="text-sm text-gray-500 border-l-4 border-blue-500 pl-3">
+                            Keterangan:<br>
+                            \( v_t \) = kecepatan akhir (m/s)<br>
+                            \( v_0 \) = kecepatan awal (m/s)<br>
+                            \( a \) = percepatan (m/s²)<br>
+                            \( s \) = jarak tempuh (m)
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-admin" class="role-view space-y-6">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-800">Sistem Administrasi Server</h1>
+                    <p class="text-gray-500 text-sm">Konfigurasi sistem, API Keys, dan manajemen pengguna.</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-white p-6 rounded-xl shadow border-t-4 border-purple-500">
+                        <p class="text-gray-500 text-sm font-semibold">Total Guru</p>
+                        <p class="text-3xl font-bold text-gray-800">4</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow border-t-4 border-blue-500">
+                        <p class="text-gray-500 text-sm font-semibold">Total Siswa (Kelas X)</p>
+                        <p class="text-3xl font-bold text-gray-800">142</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow border-t-4 border-green-500">
+                        <p class="text-gray-500 text-sm font-semibold">Status API AI</p>
+                        <p class="text-xl font-bold text-green-600 mt-2">✅ Connected</p>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        function switchRole(role) {
+            document.querySelectorAll('.role-view').forEach(el => el.classList.remove('active-view'));
+            document.getElementById('view-' + role).classList.add('active-view');
+            document.querySelectorAll('.admin-only').forEach(el => {
+                el.style.display = (role === 'admin') ? 'block' : 'none';
+            });
+        }
+        function toggleStatus(key, btn) {
+            const badge = document.getElementById('bg-' + key);
+            const isOpen = badge.classList.contains('bg-green-100');
+            if (isOpen) {
+                badge.className = 'bg-gray-200 text-gray-600 px-2 py-1 rounded text-xs font-bold';
+                badge.textContent = 'DITUTUP';
+                btn.textContent = 'Buka Akses';
+                btn.className = 'text-blue-600 hover:underline';
+            } else {
+                badge.className = 'bg-green-100 text-green-800 px-2 py-1 rounded text-xs font-bold';
+                badge.textContent = 'DIBUKA';
+                btn.textContent = 'Tutup Akses';
+                btn.className = 'text-red-600 hover:underline';
+            }
+        }
+        function aiGenerate() {
+            const p = document.getElementById('aiPrompt').value.trim();
+            const box = document.getElementById('aiResult');
+            box.classList.remove('hidden');
+            if (!p) { box.innerHTML = 'Tulis perintah dulu ya!'; return; }
+            box.innerHTML =
+                '<b>Soal HOTS yang dibuat AI:</b><br>' +
+                p.split(/\s+/).filter(w => Number.isInteger(parseInt(w)) && parseInt(w) <= 10).length
+                ? `<p class="text-sm">5 soal HOTS ${p} — menunggu integrasi API produksi. (Demo lokal)</p>`
+                : `<p class="text-sm">Permintaan diterima: "${p}" — integrasi API produksi menyusul.</p>`;
+        }
+        document.addEventListener('DOMContentLoaded', () => switchRole('guru'));
+    </script>
+</body>
+</html>
